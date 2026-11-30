@@ -86,10 +86,14 @@ def run_pipeline(data_path: str = None, skip_pgnn: bool = False, skip_shap: bool
         logger.info("Loading user dataset: %s", data_path)
         df = load_dataset(data_path)
     else:
-        logger.info("No dataset provided — generating synthetic demonstration data.")
-        logger.info("⚠  Scientific conclusions require real or published data.")
         save_path = RAW_DATA_DIR / "synthetic_rheology_data.csv"
-        df = generate_synthetic_dataset(save_path=save_path)
+        if save_path.exists():
+            logger.info("Loading existing dataset: %s", save_path)
+            df = load_dataset(save_path)
+        else:
+            logger.info("No dataset provided — generating synthetic demonstration data.")
+            logger.info("⚠  Scientific conclusions require real or published data.")
+            df = generate_synthetic_dataset(save_path=save_path)
 
     # Validate
     report = validate_dataset(df)
@@ -148,6 +152,16 @@ def run_pipeline(data_path: str = None, skip_pgnn: bool = False, skip_shap: bool
     fit_table = pd.DataFrame(fit_rows)
     fit_table.to_csv(TABLES_DIR / "classical_model_fits.csv", index=False)
     logger.info("Classical fit table saved.")
+
+    # Record aggregate classical metrics across conditions
+    if fit_results:
+        converged_best = [r["best_result"] for r in fit_results if r["best_result"].converged]
+        if converged_best:
+            all_metrics["Classical Power Law / HB"] = {
+                "test_R2": float(np.mean([r.metrics.get("R2", 0) for r in converged_best])),
+                "test_RMSE": float(np.mean([r.metrics.get("RMSE", 0) for r in converged_best])),
+                "test_MAE": float(np.mean([r.metrics.get("MAE", 0) for r in converged_best])),
+            }
 
     # Plot fits for each condition
     group_cols = [c for c in ["fluid_type", "concentration", "temperature"]
@@ -475,6 +489,16 @@ def run_pipeline(data_path: str = None, skip_pgnn: bool = False, skip_shap: bool
         comp_fig, comp_table = plot_comparison_table(comparison, "model_comparison")
         comp_table.to_csv(TABLES_DIR / "model_comparison.csv")
         logger.info("\nModel comparison:\n%s", comp_table.to_string())
+
+    # Sync figures to website public figures directory
+    import shutil
+    from src.config import PROJECT_ROOT
+    website_fig_dir = PROJECT_ROOT / "website" / "public" / "figures"
+    if website_fig_dir.parent.exists():
+        website_fig_dir.mkdir(parents=True, exist_ok=True)
+        for fig_path in FIGURES_DIR.glob("*.png"):
+            shutil.copy2(fig_path, website_fig_dir / fig_path.name)
+        logger.info("Synced figures to website: %s", website_fig_dir)
 
     logger.info("\n" + "═" * 60)
     logger.info("PIPELINE COMPLETE")

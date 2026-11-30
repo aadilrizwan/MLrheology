@@ -119,8 +119,8 @@ export const PipeFlowCalculator: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <button
               onClick={() => {
-                setK(0.15);
-                setN(0.75);
+                setK(0.145);
+                setN(0.745);
               }}
               className="py-1.5 px-2 rounded-lg border border-white/[0.06] bg-zinc-900/60 text-[10px] font-mono text-zinc-300 hover:text-white hover:border-white/[0.14] transition-all text-center"
             >
@@ -128,21 +128,21 @@ export const PipeFlowCalculator: React.FC = () => {
             </button>
             <button
               onClick={() => {
-                setK(2.48);
-                setN(0.35);
+                setK(2.709);
+                setN(0.326);
               }}
               className="py-1.5 px-2 rounded-lg border border-emerald-500/30 bg-emerald-950/20 text-[10px] font-mono text-emerald-300 transition-all text-center"
             >
-              XG 0.5% (n=0.35)
+              XG 0.5% (n=0.33)
             </button>
             <button
               onClick={() => {
-                setK(8.71);
-                setN(0.27);
+                setK(8.632);
+                setN(0.256);
               }}
               className="py-1.5 px-2 rounded-lg border border-white/[0.06] bg-zinc-900/60 text-[10px] font-mono text-zinc-300 hover:text-white hover:border-white/[0.14] transition-all text-center"
             >
-              XG 1.0% (n=0.27)
+              XG 1.0% (n=0.26)
             </button>
           </div>
 

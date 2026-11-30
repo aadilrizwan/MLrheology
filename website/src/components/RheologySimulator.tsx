@@ -175,12 +175,12 @@ export const RheologySimulator: React.FC = () => {
               <span className="text-zinc-400 uppercase tracking-wider text-[10px]">2. Polymer Concentration</span>
               <span className="text-emerald-400 font-semibold">{activeFit.concentration.toFixed(2)} wt%</span>
             </div>
-            <div className="grid grid-cols-3 gap-2">
-              {(fluid === "XG" ? [0.25, 0.5, 1.0] : [0.5, 1.0, 1.5]).map((c) => (
+            <div className="grid grid-cols-4 sm:grid-cols-5 gap-1.5">
+              {(fluid === "XG" ? [0.1, 0.25, 0.5, 0.7, 1.0] : [0.25, 0.5, 1.0, 1.5, 2.0]).map((c) => (
                 <button
                   key={c}
                   onClick={() => setConcentration(c)}
-                  className={`py-2 rounded-lg border text-xs font-mono transition-all ${
+                  className={`py-1.5 px-1 rounded-lg border text-[11px] font-mono transition-all text-center ${
                     activeFit.concentration === c
                       ? "border-zinc-200 bg-zinc-100 text-zinc-950 font-semibold shadow-sm"
                       : "border-white/[0.06] bg-zinc-900/40 text-zinc-400 hover:text-white"

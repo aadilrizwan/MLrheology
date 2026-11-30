@@ -116,7 +116,8 @@ export const BenchmarkDashboard: React.FC = () => {
               <p className="text-zinc-400 font-light leading-relaxed">
                 By enforcing non-negative parameters ($K &gt; 0, n &gt; 0, \tau_y \ge 0$) via Softplus
                 and evaluating the physical constitutive law within the forward computation graph,
-                the network achieves $R^2 = 0.9771$ while eliminating unphysical negative viscosities.
+                the network achieves $R^2 = 0.9859$ (stress RMSE = 1.727 Pa) across 2,400 viscometric points
+                while strictly guaranteeing physical feasibility.
               </p>
             </div>
           </div>
@@ -132,8 +133,8 @@ export const BenchmarkDashboard: React.FC = () => {
               <span className="font-semibold text-rose-300">The Machine Learning Extrapolation Crisis:</span>
               <p className="text-zinc-300 font-light leading-relaxed">
                 Decision trees partition space into orthogonal constant leaves. When testing against unseen
-                dilute concentrations (c = 0.25 wt%), both Random Forest and XGBoost exhibit severe
-                collapse (R² = -38.39 and -30.74). This empirically confirms that purely data-driven models
+                dilute concentrations (c = 0.10 wt%), both Random Forest and XGBoost exhibit severe
+                collapse (R² = -95.61 and -96.89). This empirically confirms that purely data-driven models
                 cannot extrapolate non-Newtonian flow without physics guidance.
               </p>
             </div>

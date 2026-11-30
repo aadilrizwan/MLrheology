@@ -26,7 +26,7 @@ A modular, reproducible, and scientifically validated Python research framework 
 MLrheology/
 ├── data/
 │   ├── raw/                              # User experimental CSV/Excel datasets
-│   │   └── synthetic_rheology_data.csv   # Explicitly labeled demonstration dataset (360 rows)
+│   │   └── synthetic_rheology_data.csv   # Explicitly labeled demonstration dataset (2,400 rows across 80 conditions)
 │   └── processed/
 │       └── processed_data.csv            # Validated data with logarithmic transformations
 ├── notebooks/
@@ -54,7 +54,7 @@ MLrheology/
 │   ├── test_pipe_flow.py                 # Hydraulic formulas, Metzner–Reed Re & analytical benchmark tests
 │   └── test_evaluation.py                # Metric computation (linear and log-space) tests
 ├── results/
-│   ├── figures/                          # 51 publication-quality plots (PNG, 300 DPI)
+│   ├── figures/                          # Publication-quality plots (PNG, 300 DPI) across all 80 conditions
 │   ├── tables/                           # Benchmark CSV tables
 │   │   ├── classical_model_fits.csv      # Parameter estimates and model selection per condition
 │   │   ├── generalization_results.csv    # Leave-one-concentration-out holdout metrics
@@ -64,7 +64,7 @@ MLrheology/
 ├── website/                              # Next.js interactive conference presentation web app
 │   ├── src/components/                   # Presentation mode, simulators, benchmarks, SHAP, gallery
 │   ├── src/app/                          # Layout, styling, and main presentation page
-│   └── public/figures/                   # 51 publication-grade figure assets
+│   └── public/figures/                   # 180+ publication-grade figure assets
 ├── create_notebooks.py                   # Script to regenerate interactive Jupyter notebooks
 ├── requirements.txt                      # Complete pinned dependencies
 ├── README.md                             # Project documentation
@@ -171,21 +171,22 @@ Input datasets (`.csv` or `.xlsx`) accept the following columns (configurable vi
 
 ### Cross-Paradigm Benchmark Results
 
-Evaluated on held-out test data across 12 experimental conditions:
+Evaluated on held-out test data across 80 experimental conditions (2,400 viscometric observations):
 
 | Model Architecture | Modeling Paradigm | Test $R^2$ | RMSE ($\text{Pa}$) | MAE ($\text{Pa}$) | Physical Plausibility |
 |---|---|---|---|---|---|
-| **Classical Power Law / HB** | Analytical Regression | **0.9995** | **0.2140** | **0.1280** | Guaranteed by analytical equation |
-| **PGNN (Parameter-Prediction)** | Physics-Guided Neural Network | **0.9771** | **1.5570** | **0.8464** | Guaranteed via Softplus forward pass |
-| **XGBoost Regressor** | Gradient-Boosted Trees | **0.8442** | **3.4454** | **1.4715** | Empirical (requires boundary clipping) |
-| **Random Forest Regressor** | Bagged Decision Trees | **0.7506** | **4.3601** | **1.6608** | Empirical (piecewise-constant steps) |
-| **PGNN (Residual-Penalty, $\lambda=0.1$)** | Physics-Regularized NN | **0.3698** | **8.1711** | **3.9708** | Penalized (optimization trade-off) |
+| **Classical Power Law / HB** | Analytical Regression | **0.9985** | **0.3948** | **0.2563** | Guaranteed by analytical equation |
+| **PGNN (Parameter-Prediction)** | Physics-Guided Neural Network | **0.9859** | **1.7270** | **0.7871** | Guaranteed via Softplus forward pass |
+| **XGBoost Regressor** | Gradient-Boosted Trees | **0.9836** | **0.6131** | **0.2168** | Empirical (requires boundary clipping) |
+| **Random Forest Regressor** | Bagged Decision Trees | **0.9675** | **0.8630** | **0.2755** | Empirical (piecewise-constant steps) |
+| **PGNN (Residual-Penalty, $\lambda=0.1$)** | Physics-Regularized NN | **0.2784** | **12.3507** | **5.6994** | Penalized (optimization trade-off) |
 
 ### Key Scientific Findings
 
-1. **Parameter-Prediction PGNN ($R^2 = 0.977$)**: Incorporating the constitutive equation directly into the PyTorch network graph forces positive parameters ($K > 0, n > 0, \tau_y \ge 0$) via $\text{Softplus}$, outperforming unconstrained ML architectures.
-2. **Residual Penalty Limitations**: Adding a soft penalty $\lambda \mathcal{L}_{physics}$ does **not** guarantee physical validity; excessive penalty weights ($\lambda \ge 1.0$) introduce severe gradient conflicts with data loss.
-3. **Model Selection**: CMC is strictly pseudoplastic (Power Law, $\tau_y \approx 0$), whereas concentrated XG solutions ($c \ge 0.5\text{ wt}\%$) develop measurable yield stress ($\tau_y = 0.18\text{--}1.20\text{ Pa}$), requiring Herschel–Bulkley fitting.
+1. **Parameter-Prediction PGNN ($R^2 = 0.9859$)**: Incorporating the constitutive equation directly into the PyTorch network graph forces positive parameters ($K > 0, n > 0, \tau_y \ge 0$) via $\text{Softplus}$, combining the expressiveness of deep representations with guaranteed physical consistency.
+2. **Residual Penalty Limitations**: Adding a soft penalty $\lambda \mathcal{L}_{physics}$ does **not** guarantee physical validity; excessive penalty weights ($\lambda \ge 0.5$) introduce severe gradient conflicts with data loss, causing $R^2$ to degrade below $0.11$.
+3. **Model Selection**: CMC is strictly pseudoplastic (Power Law, $\tau_y \approx 0$), whereas concentrated XG solutions ($c \ge 0.5\text{ wt}\%$) develop measurable yield stress ($\tau_y$ up to $2.65\text{ Pa}$), requiring Herschel–Bulkley fitting.
+4. **Generalization & Extrapolation Crisis**: Tree models achieve high in-domain test accuracy ($R^2 > 0.96$), but collapse when extrapolating to unseen boundary concentrations ($R^2 = -95.61$ at $c = 0.10\text{ wt}\%$).
 
 ---
 
@@ -210,9 +211,9 @@ Re_MR   = ρ V^(2−n) Dⁿ / [K × 8^(n−1) × ((3n+1)/(4n))ⁿ] # Generalized
   *(Verified analytically to machine precision: discrepancy $< 10^{-14}\text{ Pa}$).*
 
 ### Hydraulic Pumping Case Study ($D = 50\text{ mm}$, $L = 50\text{ m}$, $Q = 0.5\text{ L/s}$)
-- **CMC 0.5% (25°C)** ($K=0.10, n=0.78$): $\Delta P = 0.62\text{ kPa}$, $Re_{MR} = 345.2$ (Laminar)
-- **CMC 1.5% (25°C)** ($K=3.50, n=0.61$): $\Delta P = 14.81\text{ kPa}$, $Re_{MR} = 18.2$ (Laminar)
-- **XG 1.0% (25°C)** ($K=8.00, n=0.28$): $\Delta P = 10.12\text{ kPa}$, $Re_{MR} = 15.6$ (Laminar)
+- **CMC 0.5% (25°C)** ($K=0.145, n=0.745$): $\Delta P = 0.94\text{ kPa}$, $Re_{MR} = 224.1$ (Laminar)
+- **CMC 1.5% (25°C)** ($K=2.877, n=0.483$): $\Delta P = 11.21\text{ kPa}$, $Re_{MR} = 22.8$ (Laminar)
+- **XG 1.0% (25°C)** ($K=8.632, n=0.256$): $\Delta P = 12.43\text{ kPa}$, $Re_{MR} = 12.1$ (Laminar)
 - **Sensitivity Insight**: Pressure drop scales linearly with consistency index ($\Delta P \propto K$), but non-linearly with shear-thinning exponent ($\Delta P \propto V^n$). Underestimating $n$ leads to severe undersizing of pipeline pump motors.
 
 ---
@@ -244,9 +245,9 @@ An interactive, editorial-grade web application is built into the repository und
 - **Keynote Slide Deck (`P`)**: Fullscreen presentation mode with an active stopwatch, slide index drawer, and keyboard navigation (`←` / `→` / `Space`).
 - **Interactive Rheometer Lab**: Live constitutive flow curve bench with real-time model evaluation ($\tau = K \dot{\gamma}^n$) across XG and CMC biopolymer concentrations.
 - **Pipe Flow Hydraulics Workstation**: Dynamic velocity profile $u(r)$ plotting pseudoplastic blunt profiles vs. Newtonian parabolas, with Metzner–Reed $Re_{MR}$ regime verification.
-- **Model Benchmark Matrix**: Quantitative comparison across all 5 modeling paradigms, with interactive analysis of the ML extrapolation collapse on held-out conditions ($c = 0.25\text{ wt}\%$).
+- **Model Benchmark Matrix**: Quantitative comparison across all 5 modeling paradigms, with interactive analysis of the ML extrapolation collapse on held-out conditions ($c = 0.10\text{ wt}\%$).
 - **Mechanistic SHAP Interpretability**: Game-theoretic feature attribution grounded in molecular chain entanglement and Arrhenius thinning.
-- **300-DPI Publication Figure Gallery**: Filterable repository of all 51 generated publication plots with high-resolution lightbox inspection.
+- **300-DPI Publication Figure Gallery**: Filterable repository of all generated publication plots (flow curves, condition fits, residual histograms, SHAP attributions, and hydraulics) with high-resolution lightbox inspection.
 
 ### Launching the Website
 ```bash

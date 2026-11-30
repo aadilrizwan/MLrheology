@@ -20,7 +20,7 @@ export const ExplainabilitySection: React.FC = () => {
     shear_rate: {
       title: "Shear Rate (γ̇, s⁻¹)",
       rank: 1,
-      importance: "68% Global Impact",
+      importance: "44.2% Global Impact",
       direction: "Monotonic Viscous Thinning",
       chemicalMechanism:
         "Increasing shear rates physically unravel coiled macromolecules and align them with flow streamlines. Intermolecular hydrodynamic drag decreases, yielding the characteristic shear-thinning slope n - 1 < 0.",
@@ -29,29 +29,29 @@ export const ExplainabilitySection: React.FC = () => {
     concentration: {
       title: "Polymer Concentration (c, wt%)",
       rank: 2,
-      importance: "22% Global Impact",
+      importance: "27.1% Global Impact",
       direction: "Consistency Shift (K ∝ c^α)",
       chemicalMechanism:
-        "Elevating concentration from 0.25% to 1.5% increases intermolecular coil overlap and topological entanglement density. The consistency index K scales as c^alpha, shifting flow curves upward.",
+        "Elevating concentration across 0.10% to 2.00% increases intermolecular coil overlap and topological entanglement density. The consistency index K scales as c^alpha, shifting flow curves upward.",
       figure: "/figures/xgb_shap_dep_concentration.png",
-    },
-    temperature: {
-      title: "Temperature (T, °C)",
-      rank: 3,
-      importance: "7% Global Impact",
-      direction: "Arrhenius Thermal Thinning",
-      chemicalMechanism:
-        "Thermal agitation increases polymer chain kinetic mobility and free volume, weakening non-covalent hydrogen bonding and lowering viscosity according to the Arrhenius–Andrade equation.",
-      figure: "/figures/xgb_shap_dep_temperature.png",
     },
     fluid_type: {
       title: "Polymer Chemistry (XG vs. CMC)",
-      rank: 4,
-      importance: "3% Global Impact",
+      rank: 3,
+      importance: "21.9% Global Impact",
       direction: "Helical Yield Stress vs. Linear Chain",
       chemicalMechanism:
-        "Carboxymethyl Cellulose is a flexible linear polymer with pure pseudoplastic flow (tau_y ≈ 0). Xanthan Gum possesses a rigid 5-fold helical backbone forming weak 3D networks with distinct yield stresses (tau_y up to 0.58 Pa).",
+        "Carboxymethyl Cellulose is a flexible linear polymer with pure pseudoplastic flow (tau_y ≈ 0). Xanthan Gum possesses a rigid 5-fold helical backbone forming weak 3D networks with distinct yield stresses (tau_y up to 2.65 Pa).",
       figure: "/figures/xgb_shap_dep_fluid_type_XG.png",
+    },
+    temperature: {
+      title: "Temperature (T, °C)",
+      rank: 4,
+      importance: "6.9% Global Impact",
+      direction: "Arrhenius Thermal Thinning",
+      chemicalMechanism:
+        "Thermal agitation across 25°C to 45°C increases polymer chain kinetic mobility and free volume, weakening non-covalent hydrogen bonding and lowering viscosity according to the Arrhenius–Andrade equation.",
+      figure: "/figures/xgb_shap_dep_temperature.png",
     },
   };
 

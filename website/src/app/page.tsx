@@ -144,7 +144,7 @@ export default function Home() {
                   PGNN Accuracy
                 </span>
                 <div className="text-xl sm:text-2xl font-mono font-medium text-emerald-400 mt-1 sm:mt-2">
-                  R² = 0.977
+                  R² = 0.986
                 </div>
                 <span className="text-[10px] sm:text-[11px] text-zinc-400 mt-1 font-light">
                   Inductive Softplus constraint strictly enforces τ &gt; 0, K
@@ -157,10 +157,10 @@ export default function Home() {
                   Extrapolation Crisis
                 </span>
                 <div className="text-xl sm:text-2xl font-mono font-medium text-rose-400 mt-1 sm:mt-2">
-                  R² = -38.39
+                  R² = -95.61
                 </div>
                 <span className="text-[10px] sm:text-[11px] text-zinc-400 mt-1 font-light">
-                  Tree ensembles collapse when holding out c = 0.25 wt%
+                  Tree ensembles collapse when holding out c = 0.10 wt%
                 </span>
               </div>
 
