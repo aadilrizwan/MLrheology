@@ -116,8 +116,7 @@ export const BenchmarkDashboard: React.FC = () => {
               <p className="text-zinc-400 font-light leading-relaxed">
                 By enforcing non-negative parameters ($K &gt; 0, n &gt; 0, \tau_y \ge 0$) via Softplus
                 and evaluating the physical constitutive law within the forward computation graph,
-                the network achieves $R^2 = 0.9859$ (stress RMSE = 1.727 Pa) across 2,400 viscometric points
-                while strictly guaranteeing physical feasibility.
+                the network achieves $R^2 = 0.9844$ while eliminating unphysical negative viscosities.
               </p>
             </div>
           </div>
@@ -133,8 +132,8 @@ export const BenchmarkDashboard: React.FC = () => {
               <span className="font-semibold text-rose-300">The Machine Learning Extrapolation Crisis:</span>
               <p className="text-zinc-300 font-light leading-relaxed">
                 Decision trees partition space into orthogonal constant leaves. When testing against unseen
-                dilute concentrations (c = 0.10 wt%), both Random Forest and XGBoost exhibit severe
-                collapse (R² = -95.61 and -96.89). This empirically confirms that purely data-driven models
+                dilute concentrations (c = 0.1 wt%), both Random Forest and XGBoost exhibit severe
+                collapse (R² = -95.6 and -96.9). This empirically confirms that purely data-driven models
                 cannot extrapolate non-Newtonian flow without physics guidance.
               </p>
             </div>
@@ -220,7 +219,7 @@ export const BenchmarkDashboard: React.FC = () => {
               </h4>
               <p className="leading-relaxed">
                 When $\lambda$ is increased above 0.1, the physics residual penalty aggressively competes with the empirical loss gradient.
-                At $\lambda = 5.0$, the network degenerates to negative $R^2$ (-0.14).
+                At $\lambda = 5.0$, the network degenerates to negative $R^2$ (-0.11).
               </p>
               <div className="p-3 rounded-lg bg-zinc-900 border border-white/[0.06] font-mono text-[11px] text-emerald-400">
                 Key Defense Point: Inductive Parameter-Prediction enforces exact physics without optimization instability.
